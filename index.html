@@ -185,6 +185,8 @@ const COUNTRY_EN = {
 
 function countryLabel(c) {
   if (lang !== 'en') return c;
+  const custom = COUNTRY_EN[countryCodeMap[c]?.toUpperCase()];
+  if (custom) return custom;
   try { return new Intl.DisplayNames(['en'], { type:'region' }).of(countryCodeMap[c].toUpperCase()); }
   catch (e) { return c; }
 }
@@ -1577,6 +1579,17 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
 
 
 
