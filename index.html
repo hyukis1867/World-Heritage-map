@@ -159,8 +159,8 @@
 
 let lang = 'ja';
 const TEXT = {
-  ja: { region:'-- 地域を選択 --', country:'-- 国を選択 --', category:'-- 分類 --' },
-  en: { region:'-- Region --', country:'-- Country --', category:'-- Type --' }
+  ja: { region:'-- 地域を選択 --', country:'-- 国を選択 --', category:'-- 分類 --', heritage:'-- 遺産を選択 --'},
+  en: { region:'-- Region --', country:'-- Country --', category:'-- Type --', heritage:'-- Site --'}
 };
 const REGION_EN = { 'アジア':'Asia', '欧州':'Europe', 'ヨーロッパ':'Europe', 'アフリカ':'Africa',
   '北米':'North America', '中米':'Central America', '南米':'South America',
@@ -1023,7 +1023,7 @@ map.addListener('idle', () => {
               ? `${regionLabel(region)} (${countUniqueIDsInRegion(region)})`
               : `${tr('region')} (${allTotal})`;
             document.getElementById('country-selected').textContent = tr('country');
-            document.getElementById('heritage-selected').textContent = '-- 遺産を選択 --';
+            document.getElementById('heritage-selected').textContent = tr('heritage');
             document.getElementById('country-box').style.display  = region ? 'block' : 'none';
             document.getElementById('heritage-box').style.display = 'none';
 
@@ -1071,7 +1071,7 @@ map.addListener('idle', () => {
             document.getElementById('country-selected').textContent = country
               ? `${getFlagEmojiFromName(country)} ${countryLabel(country)} (${idCount})`
               : tr('country');
-            document.getElementById('heritage-selected').textContent = '-- 遺産を選択 --';
+            document.getElementById('heritage-selected').textContent = tr('heritage');
             document.getElementById('heritage-box').style.display = country ? 'block' : 'none';
 
             if (country) {
@@ -1118,7 +1118,7 @@ function applyFilterChange() {
   if (infoWindow) { infoWindow.close(); infoWindow = null; }
   lastOpenedMarker = null;
   ddState.heritage = '';
-  document.getElementById('heritage-selected').textContent = '-- 遺産を選択 --';
+  document.getElementById('heritage-selected').textContent = tr('heritage');
 
   // 選択中の地域・国が絞り込みで0件になる場合は、選択を解除する
   if (ddState.region && countUniqueIDsInRegion(ddState.region) === 0) {
@@ -1554,6 +1554,16 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
