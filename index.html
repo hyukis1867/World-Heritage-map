@@ -173,6 +173,16 @@ const FLAGS = {
 const tr = key => TEXT[lang][key];
 const regionLabel = r => lang === 'en' ? (REGION_EN[r] || r) : (r === '欧州' ? 'ヨーロッパ' : r);
 const categoryLabel = c => lang === 'en' ? CATEGORY_EN[c] : c;
+
+// 任意の英語名（国コード: 表示名）
+const COUNTRY_EN = {
+  PS: 'State of Palestine',
+  CN: 'China',
+  VA: 'Holy See',
+  RU: 'Russian Federation',
+  MD: 'Republic of Moldova',
+};
+
 function countryLabel(c) {
   if (lang !== 'en') return c;
   try { return new Intl.DisplayNames(['en'], { type:'region' }).of(countryCodeMap[c].toUpperCase()); }
@@ -1567,6 +1577,13 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 
