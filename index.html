@@ -342,7 +342,7 @@ function removeCircleNumber(str) {
 // マーカーを画面中央より何px下に置くか（画像の有無で切り替え）
     function getOffsetY(marker) {
       if (!marker.customData?.imageUrl) return 100;   // 画像なし：小さいほど上に表示
-      return window.matchMedia('(max-width: 768px)').matches ? 250 : 150;  // 画像あり：今まで通り
+      return window.matchMedia('(max-width: 768px)').matches ? 220 : 150;  // 画像あり：今まで通り
     }
 
     // マーカーを、遺産プルダウン選択時と同じ位置（マーカーが中央より下に来る位置）へ移動する
