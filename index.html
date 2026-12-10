@@ -181,16 +181,20 @@ function countryLabel(c) {
 function toggleLang() {
   if (!window.applyFilterChange) return;   // データ読み込み前は何もしない
 
-  // 切り替え前（日本語）の大きさで固定する
-  ['region-dd', 'category-dd'].forEach(id => {
-    const box = document.getElementById(id);
-    if (box.dataset.locked) return;
-    const { width, height } = box.getBoundingClientRect();
-    Object.assign(box.style, { boxSizing:'border-box', flex:'none',
-      width:`${width}px`, minWidth:`${width}px`, maxWidth:`${width}px`, height:`${height}px` });
-    Object.assign(box.querySelector('.dd-selected').style,
-      { whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' });
-    box.dataset.locked = '1';
+    // 切り替え前（日本語）の大きさで固定する（外枠と表示枠の両方）
+  const targets = [...document.querySelectorAll(
+    '#region-dd, #region-selected, #category-dd, #category-selected, #country-dd, #country-selected')]
+    .filter(el => !el.dataset.locked && el.offsetWidth > 0);
+
+  // 先に全部の大きさを測ってから、まとめて固定する
+  targets.map(el => [el, el.offsetWidth, el.offsetHeight]).forEach(([el, w, h]) => {
+    const fixed = { 'box-sizing':'border-box', 'flex':'none',
+      'width':`${w}px`, 'min-width':`${w}px`, 'max-width':`${w}px`,
+      'height':`${h}px`, 'min-height':`${h}px`, 'max-height':`${h}px`,
+      'white-space':'nowrap', 'overflow':el.classList.contains('dd-selected') ? 'hidden' : 'visible',
+      'text-overflow':'ellipsis' };
+    Object.entries(fixed).forEach(([k, v]) => el.style.setProperty(k, v, 'important'));
+    el.dataset.locked = '1';
   });
 
 
@@ -1542,6 +1546,16 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
