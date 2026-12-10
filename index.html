@@ -339,11 +339,17 @@ function removeCircleNumber(str) {
       panAnimationId = requestAnimationFrame(step);
     }
 
+// マーカーを画面中央より何px下に置くか（画像の有無で切り替え）
+    function getOffsetY(marker) {
+      if (!marker.customData?.imageUrl) return 100;   // 画像なし：小さいほど上に表示
+      return window.matchMedia('(max-width: 768px)').matches ? 250 : 150;  // 画像あり：今まで通り
+    }
+
     // マーカーを、遺産プルダウン選択時と同じ位置（マーカーが中央より下に来る位置）へ移動する
     function panToMarkerWithOffset(marker) {
       const projection = map.getProjection();
       if (!projection) return;
-      const offsetY = window.matchMedia('(max-width: 768px)').matches ? 250 : 150;
+      const offsetY = getOffsetY(marker);
       const scale   = Math.pow(2, map.getZoom());
       const world   = projection.fromLatLngToPoint(marker.position);
       const newCenter = projection.fromPointToLatLng(
@@ -1342,7 +1348,7 @@ list.appendChild(item);
       syncClusterMarkers(markers.filter(m => m.customData.country === country && matchesCategory(m.customData)));
 
       const latLng  = targetMarker.position;
-      const offsetY = window.matchMedia('(max-width: 768px)').matches ? 250 : 150;
+      const offsetY = getOffsetY(targetMarker);
       const scale   = Math.pow(2, map.getZoom());
       const worldCoordinateCenter = map.getProjection().fromLatLngToPoint(latLng);
       const pixelOffset = new google.maps.Point(0, offsetY / scale);
@@ -1414,7 +1420,7 @@ list.appendChild(item);
         groupMarkers[0];
 
       const latLng  = mainMarker.position;
-      const offsetY = window.matchMedia('(max-width: 768px)').matches ? 250 : 150;
+      const offsetY = getOffsetY(mainMarker);
       const scale   = Math.pow(2, map.getZoom());
       const worldCoordinateCenter = map.getProjection().fromLatLngToPoint(latLng);
       const pixelOffset = new google.maps.Point(0, offsetY / scale);
