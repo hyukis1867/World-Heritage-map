@@ -22,6 +22,14 @@
   <div class="ios-pwa-blur-fix" aria-hidden="true"></div>
   <div id="map"></div>
 
+<button type="button" id="lang-toggle" aria-label="Switch to English" onclick="toggleLang()"></button>
+<style>
+  #lang-toggle { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); right:10px;
+    width:40px; height:40px; padding:0; border:2px solid #fff; border-radius:50%;
+    overflow:hidden; background:#fff; box-shadow:0 1px 5px rgba(0,0,0,.35); z-index:100; cursor:pointer; }
+  #lang-toggle svg { width:100%; height:100%; display:block; }
+</style>
+
   <div id="image-modal" style="
     display:none;
     position:fixed;
@@ -140,6 +148,42 @@
 
     // 遺産マップ（グローバル）
     let countryHeritageMap = {};
+
+let lang = 'ja';
+const TEXT = {
+  ja: { region:'-- 地域を選択 --', country:'-- 国を選択 --', category:'-- 分類 --' },
+  en: { region:'-- Region --', country:'-- Country --', category:'-- Category --' }
+};
+const REGION_EN = { 'アジア':'Asia', '欧州':'Europe', 'ヨーロッパ':'Europe', 'アフリカ':'Africa',
+  '北米':'North America', '中米':'Central America', '南米':'South America',
+  '中南米':'Latin America', 'オセアニア':'Oceania', '中東':'Middle East' };
+const CATEGORY_EN = { '文化遺産':'Cultural', '自然遺産':'Natural', '複合遺産':'Mixed', '危機遺産':'In Danger' };
+const FLAGS = {
+  ja: '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#fff"/><circle cx="20" cy="20" r="11" fill="#bc002d"/></svg>',
+  en: '<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#012169"/><path d="M0 0L40 40M40 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L40 40M40 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M20 0V40M0 20H40" stroke="#fff" stroke-width="12"/><path d="M20 0V40M0 20H40" stroke="#c8102e" stroke-width="7"/></svg>'
+};
+const tr = key => TEXT[lang][key];
+const regionLabel = r => lang === 'en' ? (REGION_EN[r] || r) : (r === '欧州' ? 'ヨーロッパ' : r);
+const categoryLabel = c => lang === 'en' ? CATEGORY_EN[c] : c;
+function countryLabel(c) {
+  if (lang !== 'en') return c;
+  try { return new Intl.DisplayNames(['en'], { type:'region' }).of(countryCodeMap[c].toUpperCase()); }
+  catch (e) { return c; }
+}
+function toggleLang() {
+  if (!window.applyFilterChange) return;   // データ読み込み前は何もしない
+  lang = lang === 'ja' ? 'en' : 'ja';
+  const btn = document.getElementById('lang-toggle');
+  btn.innerHTML = FLAGS[lang];
+  btn.setAttribute('aria-label', lang === 'ja' ? 'Switch to English' : '日本語に切り替え');
+  document.getElementById('category-selected').textContent =
+    ddState.category ? categoryLabel(ddState.category) : tr('category');
+  document.getElementById('country-selected').textContent = tr('country');
+  window.buildCategoryList();
+  window.applyFilterChange();
+}
+document.getElementById('lang-toggle').innerHTML = FLAGS[lang];
+
 
     function ddOpen(listId) {
       ['region-list','category-list','country-list','heritage-list','grade-list'].forEach(id => {
@@ -342,7 +386,7 @@ function removeCircleNumber(str) {
 // マーカーを画面中央より何px下に置くか（画像の有無で切り替え）
     function getOffsetY(marker) {
       if (!marker.customData?.imageUrl) return 100;   // 画像なし：小さいほど上に表示
-      return window.matchMedia('(max-width: 768px)').matches ? 220 : 150;  // 画像あり：今まで通り
+      return window.matchMedia('(max-width: 768px)').matches ? 225 : 150;  // 画像あり：今まで通り
     }
 
     // マーカーを、遺産プルダウン選択時と同じ位置（マーカーが中央より下に来る位置）へ移動する
@@ -907,7 +951,7 @@ map.addListener('idle', () => {
             let allTotal = 0;
             Object.keys(regionCountryIDsMap).forEach(r => { allTotal += countUniqueIDsInRegion(r); });
             const regionNameMap = { "欧州": "ヨーロッパ" };
-            document.getElementById('region-selected').textContent = `-- 地域を選択 -- (${allTotal})`;
+            document.getElementById('region-selected').textContent = `${tr('region')} (${allTotal})`;
 
             const list = document.getElementById('region-list');
             list.innerHTML = '';
@@ -915,7 +959,7 @@ map.addListener('idle', () => {
             // 「すべて」項目
             const allItem = document.createElement('div');
             allItem.className = 'dd-item';
-            allItem.textContent = `-- 地域を選択 -- (${allTotal})`;
+            allItem.textContent = `${tr('region')} (${allTotal})`;
             allItem.addEventListener('click', () => onRegionSelect(''));
             list.appendChild(allItem);
 
@@ -923,7 +967,7 @@ map.addListener('idle', () => {
               if (countUniqueIDsInRegion(region) === 0) return;  // 絞り込みで対象外の地域は非表示
               const item = document.createElement('div');
               item.className = 'dd-item';
-              item.textContent = `${regionNameMap[region] || region} (${countUniqueIDsInRegion(region)})`;
+              item.textContent = `${regionLabel(region)} (${countUniqueIDsInRegion(region)})`;
               item.dataset.value = region;
               item.addEventListener('click', () => onRegionSelect(region));
               list.appendChild(item);
@@ -942,9 +986,9 @@ map.addListener('idle', () => {
             const regionNameMap = { "欧州": "ヨーロッパ" };
             const allTotal = Object.keys(regionCountryIDsMap).reduce((s, r) => s + countUniqueIDsInRegion(r), 0);
             document.getElementById('region-selected').textContent = region
-              ? `${regionNameMap[region] || region} (${countUniqueIDsInRegion(region)})`
-              : `-- 地域を選択 -- (${allTotal})`;
-            document.getElementById('country-selected').textContent = '-- 国を選択 --';
+              ? `${regionLabel(region)} (${countUniqueIDsInRegion(region)})`
+              : `${tr('region')} (${allTotal})`;
+            document.getElementById('country-selected').textContent = tr('country');
             document.getElementById('heritage-selected').textContent = '-- 遺産を選択 --';
             document.getElementById('country-box').style.display  = region ? 'block' : 'none';
             document.getElementById('heritage-box').style.display = 'none';
@@ -962,17 +1006,17 @@ map.addListener('idle', () => {
   // 「国を選択」項目を先頭に追加
   const allItem = document.createElement('div');
   allItem.className = 'dd-item';
-  allItem.textContent = '-- 国を選択 --';
+  allItem.textContent = tr('country');
   allItem.addEventListener('click', () => onCountrySelect(''));
   list.appendChild(allItem);
 
-  Array.from(regionCountryMap[region]).forEach(country => {
+  Array.from(regionCountryMap[region]).sort((a, b) => lang === 'en' ? countryLabel(a).localeCompare(countryLabel(b), 'en') : 0).forEach(country => {
               if (!country || !country.trim()) return;
               const idCount = countCountryIDs(region, country);
               if (idCount === 0) return;  // 絞り込みで対象外の国は非表示
               const item = document.createElement('div');
               item.className = 'dd-item';
-              const dispName = countryDisplayMap[country] || country;
+              const dispName = lang === 'en' ? countryLabel(country) : (countryDisplayMap[country] || country);
               item.innerHTML = `<span style="flex-shrink:0; margin-right:3px;">${getFlagEmojiFromName(country)}</span><span style="flex:1;">${dispName} (${idCount})</span>`;
               item.dataset.value = country;
               item.addEventListener('click', () => onCountrySelect(country));
@@ -991,8 +1035,8 @@ map.addListener('idle', () => {
             const region = ddState.region;
             const idCount = countCountryIDs(region, country);
             document.getElementById('country-selected').textContent = country
-              ? `${getFlagEmojiFromName(country)} ${country} (${idCount})`
-              : '-- 国を選択 --';
+              ? `${getFlagEmojiFromName(country)} ${countryLabel(country)} (${idCount})`
+              : tr('country');
             document.getElementById('heritage-selected').textContent = '-- 遺産を選択 --';
             document.getElementById('heritage-box').style.display = country ? 'block' : 'none';
 
@@ -1020,14 +1064,14 @@ function buildCategoryList() {
 
   const allItem = document.createElement('div');
   allItem.className = 'dd-item';
-  allItem.textContent = '-- 分類 --';
+  allItem.textContent = tr('category');
   allItem.addEventListener('click', () => onCategorySelect(''));
   list.appendChild(allItem);
 
   labels.forEach(label => {
     const item = document.createElement('div');
     item.className = 'dd-item';
-    item.textContent = label;
+    item.textContent = categoryLabel(label);
     item.addEventListener('click', () => onCategorySelect(label));
     list.appendChild(item);
   });
@@ -1046,12 +1090,12 @@ function applyFilterChange() {
   if (ddState.region && countUniqueIDsInRegion(ddState.region) === 0) {
     ddState.region  = '';
     ddState.country = '';
-    document.getElementById('country-selected').textContent = '-- 国を選択 --';
+    document.getElementById('country-selected').textContent = tr('country');
     document.getElementById('country-box').style.display  = 'none';
     document.getElementById('heritage-box').style.display = 'none';
   } else if (ddState.country && countCountryIDs(ddState.region, ddState.country) === 0) {
     ddState.country = '';
-    document.getElementById('country-selected').textContent = '-- 国を選択 --';
+    document.getElementById('country-selected').textContent = tr('country');
     document.getElementById('heritage-box').style.display = 'none';
   }
 
@@ -1069,21 +1113,22 @@ function applyFilterChange() {
   const regionNameMap = { "欧州": "ヨーロッパ" };
   if (region) {
     document.getElementById('region-selected').textContent =
-      `${regionNameMap[region] || region} (${countUniqueIDsInRegion(region)})`;
+      `${regionLabel(region)} (${countUniqueIDsInRegion(region)})`;
   }
   if (country) {
     document.getElementById('country-selected').textContent =
-      `${getFlagEmojiFromName(country)} ${country} (${countCountryIDs(region, country)})`;
+      `${getFlagEmojiFromName(country)} ${countryLabel(country)} (${countCountryIDs(region, country)})`;
   }
 
   buildHeritageList(country);
 }
 window.applyFilterChange = applyFilterChange;  // 級ボタン（外側のスクリプト）から呼ぶため公開
+window.buildCategoryList = buildCategoryList;
 
 // 分類選択（地域・国・級の選択状態は維持したまま絞り込む）
 function onCategorySelect(category) {
   ddState.category = category;
-  document.getElementById('category-selected').textContent = category || '-- 分類 --';
+  document.getElementById('category-selected').textContent = category ? categoryLabel(category) : tr('category');
   applyFilterChange();
 }
           buildRegionList();
@@ -1475,6 +1520,13 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
 
 
 
