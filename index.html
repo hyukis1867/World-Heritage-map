@@ -194,6 +194,14 @@ function toggleLang() {
       'white-space':'nowrap', 'overflow':el.classList.contains('dd-selected') ? 'hidden' : 'visible',
       'text-overflow':'ellipsis' };
     Object.entries(fixed).forEach(([k, v]) => el.style.setProperty(k, v, 'important'));
+
+    // 文字を高さの中央にそろえる
+    if (el.classList.contains('dd-selected')) {
+      el.style.setProperty('padding-top', '0', 'important');
+      el.style.setProperty('padding-bottom', '0', 'important');
+      el.style.setProperty('line-height', `${el.clientHeight}px`, 'important');
+    }
+
     el.dataset.locked = '1';
   });
 
@@ -1546,6 +1554,16 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
