@@ -716,7 +716,7 @@ idCountMap[key]++;
   const searchName = columns[21]?.trim() || "";  // 正式名称の文字検索用（22列目）
   const suggestHira = columns[22]?.trim() || "";
   const danger = columns[23]?.trim() || "";
-
+  const nameEN = columns[25]?.trim() || "";   // メイン遺産の英語名（Z列）
 
 
   // 複数級対応（内部はカンマで結合して保持）
@@ -737,7 +737,7 @@ idCountMap[key]++;
   // countryHeritageMap: 同一IDはマージする（以前の仕様を維持）
   if (!countryHeritageMap[country]) countryHeritageMap[country] = {};
   if (!countryHeritageMap[country][id]) {
-    countryHeritageMap[country][id] = { id, heritageName, grade, ddName, type, danger };
+    countryHeritageMap[country][id] = { id, heritageName, grade, ddName, type, danger, nameEN };
   } else {
     const prev = countryHeritageMap[country][id];
     const merged = new Set([
@@ -746,6 +746,7 @@ idCountMap[key]++;
     ]);
     prev.grade = Array.from(merged).join(',');
     if (!prev.ddName && ddName) prev.ddName = ddName;
+    if (!prev.nameEN && nameEN) prev.nameEN = nameEN;
     if (danger === "1") prev.danger = "1";
   }
 
@@ -1398,7 +1399,8 @@ searchInput.addEventListener('keydown', (e) => {
   .filter(h => matchesCategory(h))
   .sort((a, b) => Number(a.id) - Number(b.id));
       heritages.forEach(({ id, heritageName, grade, ddName, type, danger }) => {
-        const displayName = ddName
+        const nameEN = countryHeritageMap[country][id].nameEN;
+        const displayName = (lang === 'en' && nameEN) ? nameEN : ddName
           ? ddName
           : removeCircleNumber(heritageName.replace(/<br\s*\/?>/gi, ''));
         const item = document.createElement('div');
@@ -1426,7 +1428,7 @@ list.appendChild(item);
 
       ddState.heritage = value;
       const heritage = countryHeritageMap[country][id];
-      const displayName = heritage?.ddName
+      const displayName = (lang === 'en' && heritage?.nameEN) ? heritage.nameEN : heritage?.ddName
       ? heritage.ddName.replace(/<br\s*\/?>/gi, ' ')
       : removeCircleNumber((heritage?.heritageName || '').replace(/<br\s*\/?>/gi, ''));
       const badgeColor = iconColors[heritage?.type] || 'gray';
@@ -1565,6 +1567,15 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
 
