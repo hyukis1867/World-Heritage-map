@@ -205,6 +205,17 @@ function toggleLang() {
     el.dataset.locked = '1';
   });
 
+  // 遺産選択の枠を、地域選択と同じ高さに固定する
+  const base = document.getElementById('region-selected');
+  const hs = document.getElementById('heritage-selected');
+  Object.entries({
+    'box-sizing':'border-box', 'width':'100%',
+    'height':`${base.offsetHeight}px`, 'min-height':`${base.offsetHeight}px`,
+    'max-height':`${base.offsetHeight}px`,
+    'padding-top':'0', 'padding-bottom':'0', 'line-height':`${base.clientHeight}px`,
+    'white-space':'nowrap', 'overflow':'hidden', 'text-overflow':'ellipsis'
+  }).forEach(([k, v]) => hs.style.setProperty(k, v, 'important'));
+
 
   lang = lang === 'ja' ? 'en' : 'ja';
   const btn = document.getElementById('lang-toggle');
@@ -1554,6 +1565,17 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
 
 
 
