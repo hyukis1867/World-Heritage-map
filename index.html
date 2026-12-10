@@ -25,9 +25,17 @@
 <button type="button" id="lang-toggle" aria-label="Switch to English" onclick="toggleLang()"></button>
 <style>
   #lang-toggle { position:fixed; top:calc(env(safe-area-inset-top, 0px) + 10px); right:10px;
-    width:40px; height:40px; padding:0; border:2px solid #fff; border-radius:50%;
-    overflow:hidden; background:#fff; box-shadow:0 1px 5px rgba(0,0,0,.35); z-index:100; cursor:pointer; }
+    width:32px; height:32px; padding:0; border:1px solid rgba(255,255,255,.9); border-radius:50%;
+    overflow:hidden; background:#fff; z-index:100; cursor:pointer;
+    box-shadow:0 3px 6px rgba(0,0,0,.4), 0 1px 2px rgba(0,0,0,.3); }
   #lang-toggle svg { width:100%; height:100%; display:block; }
+  /* 表面のガラス（反射と縁の陰影） */
+  #lang-toggle::after { content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 18%, rgba(255,255,255,.75), rgba(255,255,255,.15) 70%, transparent 72%),
+      radial-gradient(circle at 50% 40%, transparent 55%, rgba(0,0,0,.28) 100%);
+    box-shadow:inset 0 -2px 4px rgba(255,255,255,.45), inset 0 1px 2px rgba(255,255,255,.8); }
+  #lang-toggle:active { transform:translateY(2px); box-shadow:0 1px 2px rgba(0,0,0,.4); }
 </style>
 
   <div id="image-modal" style="
@@ -152,7 +160,7 @@
 let lang = 'ja';
 const TEXT = {
   ja: { region:'-- 地域を選択 --', country:'-- 国を選択 --', category:'-- 分類 --' },
-  en: { region:'-- Region --', country:'-- Country --', category:'-- Category --' }
+  en: { region:'-- Region --', country:'-- Country --', category:'-- Type --' }
 };
 const REGION_EN = { 'アジア':'Asia', '欧州':'Europe', 'ヨーロッパ':'Europe', 'アフリカ':'Africa',
   '北米':'North America', '中米':'Central America', '南米':'South America',
@@ -172,6 +180,20 @@ function countryLabel(c) {
 }
 function toggleLang() {
   if (!window.applyFilterChange) return;   // データ読み込み前は何もしない
+
+  // 切り替え前（日本語）の大きさで固定する
+  ['region-dd', 'category-dd'].forEach(id => {
+    const box = document.getElementById(id);
+    if (box.dataset.locked) return;
+    const { width, height } = box.getBoundingClientRect();
+    Object.assign(box.style, { boxSizing:'border-box', flex:'none',
+      width:`${width}px`, minWidth:`${width}px`, maxWidth:`${width}px`, height:`${height}px` });
+    Object.assign(box.querySelector('.dd-selected').style,
+      { whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis' });
+    box.dataset.locked = '1';
+  });
+
+
   lang = lang === 'ja' ? 'en' : 'ja';
   const btn = document.getElementById('lang-toggle');
   btn.innerHTML = FLAGS[lang];
@@ -1520,6 +1542,15 @@ list.appendChild(item);
 
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
 
